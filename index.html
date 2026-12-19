@@ -1,0 +1,953 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Data dan Peluang</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  background: linear-gradient(135deg, #eee5ff, #d9c7ff, #f8eaff);
+  color: #49336c;
+  min-height: 100vh;
+}
+
+.container {
+  width: 92%;
+  max-width: 1000px;
+  margin: 25px auto;
+  background: rgba(255,255,255,0.97);
+  padding: 28px;
+  border-radius: 28px;
+  box-shadow: 0 10px 35px rgba(91,54,145,0.2);
+  text-align: center;
+}
+
+header {
+  background: linear-gradient(120deg, #9b70db, #c59aee);
+  color: white;
+  border-radius: 22px;
+  padding: 25px 15px;
+}
+
+header h1 {
+  font-size: clamp(25px, 5vw, 39px);
+  margin: 8px 0;
+}
+
+header p {
+  font-size: 17px;
+  margin: 8px;
+}
+
+.characters {
+  font-size: 48px;
+  margin: 12px 0;
+}
+
+.music-control {
+  margin: 18px 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.music-control button {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 30px;
+  background: #f0e5ff;
+  color: #68449b;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.music-control button:hover {
+  background: #dfc9ff;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.info div {
+  background: #f3ebff;
+  padding: 12px 20px;
+  border-radius: 15px;
+  font-weight: bold;
+  flex: 1;
+}
+
+.progress-container {
+  height: 13px;
+  background: #eadfff;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0 25px;
+}
+
+.progress {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #a77ce3, #7045bb);
+  transition: width 0.4s;
+}
+
+.question-box {
+  background: #fbf8ff;
+  padding: 25px;
+  border-radius: 20px;
+  border: 2px dashed #c5a6ef;
+}
+
+.question-number {
+  color: #9667d2;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.question {
+  font-size: clamp(19px, 3vw, 25px);
+  font-weight: bold;
+  line-height: 1.5;
+  margin: 15px 0;
+}
+
+.attempt-info {
+  color: #8052c6;
+  font-weight: bold;
+  margin: 12px;
+  font-size: 16px;
+}
+
+.data-table {
+  border-collapse: collapse;
+  margin: 20px auto;
+  width: 100%;
+  max-width: 500px;
+  font-size: 17px;
+}
+
+.data-table th {
+  background: #a77ce3;
+  color: white;
+}
+
+.data-table th,
+.data-table td {
+  border: 2px solid #d7c2f3;
+  padding: 12px;
+}
+
+.data-table tr:nth-child(even) {
+  background: #f1eaff;
+}
+
+.chart {
+  max-width: 550px;
+  margin: 20px auto;
+  text-align: left;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 13px 0;
+}
+
+.bar-label {
+  width: 105px;
+  font-weight: bold;
+}
+
+.bar-track {
+  flex: 1;
+  height: 28px;
+  background: #eee5ff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b18be8, #8052c6);
+  border-radius: 8px;
+}
+
+.bar-value {
+  width: 30px;
+  font-weight: bold;
+}
+
+.pie-chart {
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  margin: 20px auto;
+  border: 5px solid white;
+  box-shadow: 0 4px 15px #d8c4f0;
+}
+
+.pie-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin: 15px auto;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.legend-color {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.option {
+  border: none;
+  background: linear-gradient(135deg, #b28ae8, #8c61cb);
+  color: white;
+  padding: 20px 12px;
+  border-radius: 17px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  box-shadow: 0 5px 12px #d8c4f0;
+}
+
+.option:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.02);
+  background: #7548b8;
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.option.correct {
+  background: #39ad78;
+}
+
+.option.wrong {
+  background: #e76d79;
+}
+
+.feedback {
+  margin-top: 20px;
+  padding: 17px;
+  border-radius: 15px;
+  font-size: 17px;
+  font-weight: bold;
+  display: none;
+  line-height: 1.5;
+}
+
+.next-button,
+.restart-button {
+  margin-top: 22px;
+  background: #7548b8;
+  color: white;
+  border: none;
+  padding: 15px 35px;
+  border-radius: 30px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.next-button:hover,
+.restart-button:hover {
+  background: #57318e;
+}
+
+#result {
+  display: none;
+  padding: 25px;
+}
+
+.result-emoji {
+  font-size: 75px;
+}
+
+.result-score {
+  font-size: 38px;
+  font-weight: bold;
+  color: #8052c6;
+}
+
+footer {
+  margin-top: 25px;
+  color: #927bb0;
+  font-size: 14px;
+}
+
+@media(max-width:600px) {
+  .container {
+    padding: 15px;
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+  }
+
+  .info div {
+    min-width: 40%;
+  }
+
+  .bar-label {
+    width: 85px;
+    font-size: 13px;
+  }
+
+  .pie-chart {
+    width: 190px;
+    height: 190px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="characters">👧🏻 📊 👦🏻</div>
+  <h1>🌟 Petualangan Data dan Peluang 🌟</h1>
+  <p>Belajar Matematika Jadi Lebih Seru!</p>
+  <div class="characters">📚 🎯 🎲</div>
+</header>
+
+<div class="music-control">
+  <button onclick="startMusic()">🔊 Nyalakan Musik</button>
+  <button onclick="stopMusic()">🔇 Matikan Musik</button>
+</div>
+
+<div id="quiz">
+
+  <div class="info">
+    <div>📝 Soal: <span id="questionCount">1 / 10</span></div>
+    <div>⭐ Skor: <span id="score">0</span></div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="question-box">
+
+    <div class="question-number" id="number">
+      SOAL NOMOR 1
+    </div>
+
+    <div class="attempt-info" id="attemptInfo">
+      Kesempatan menjawab: 2 kali
+    </div>
+
+    <div class="question" id="question"></div>
+
+    <div id="visual"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-button" id="nextButton"
+      onclick="nextQuestion()" style="display:none">
+      Soal Berikutnya ➜
+    </button>
+
+  </div>
+</div>
+
+<div id="result">
+  <div class="result-emoji">🏆🎉</div>
+  <h2>SELAMAT! KUIS SELESAI!</h2>
+  <p>Skor akhir kamu adalah:</p>
+  <div class="result-score" id="finalScore">0</div>
+  <h3 id="resultMessage"></h3>
+
+  <button class="restart-button" onclick="restartQuiz()">
+    🔄 Main Lagi
+  </button>
+</div>
+
+<footer>
+  💜 Tetap semangat belajar matematika! 💜
+</footer>
+
+</div>
+
+<script>
+
+// ====================================
+// DAFTAR SOAL
+// ====================================
+
+const questions = [
+
+{
+  q: "Perhatikan tabel berikut! Berapa jumlah seluruh siswa yang menyukai olahraga tersebut?",
+  visual: `
+  <table class="data-table">
+    <tr><th>Olahraga</th><th>Jumlah Siswa</th></tr>
+    <tr><td>Sepak bola</td><td>12</td></tr>
+    <tr><td>Bulu tangkis</td><td>8</td></tr>
+    <tr><td>Basket</td><td>10</td></tr>
+    <tr><td>Voli</td><td>5</td></tr>
+  </table>`,
+  options: ["30 siswa", "35 siswa", "40 siswa", "45 siswa"],
+  answer: 1,
+  explanation: "Jumlah seluruh siswa = 12 + 8 + 10 + 5 = 35 siswa."
+},
+
+{
+  q: "Perhatikan tabel jumlah buku yang dibaca siswa berikut. Jenis buku apa yang memiliki jumlah paling sedikit?",
+  visual: `
+  <table class="data-table">
+    <tr><th>Jenis Buku</th><th>Jumlah</th></tr>
+    <tr><td>Novel</td><td>15</td></tr>
+    <tr><td>Komik</td><td>20</td></tr>
+    <tr><td>Ensiklopedia</td><td>8</td></tr>
+    <tr><td>Cerita rakyat</td><td>12</td></tr>
+  </table>`,
+  options: ["Novel", "Komik", "Ensiklopedia", "Cerita rakyat"],
+  answer: 2,
+  explanation: "Ensiklopedia memiliki jumlah paling sedikit, yaitu 8 buku."
+},
+
+{
+  q: "Perhatikan diagram batang berikut! Berapa selisih jumlah siswa yang menyukai sepak bola dan voli?",
+  visual: `
+  <div class="chart">
+    <div class="bar-row">
+      <span class="bar-label">Sepak bola</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:100%"></div>
+      </div>
+      <span class="bar-value">12</span>
+    </div>
+
+    <div class="bar-row">
+      <span class="bar-label">Voli</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:50%"></div>
+      </div>
+      <span class="bar-value">6</span>
+    </div>
+  </div>`,
+  options: ["4 siswa", "5 siswa", "6 siswa", "7 siswa"],
+  answer: 2,
+  explanation: "Selisih = 12 - 6 = 6 siswa."
+},
+
+{
+  q: "Dalam sebuah kelas terdapat 40 siswa. Sebanyak 10 siswa menyukai matematika. Berapa persentase siswa yang menyukai matematika?",
+  visual: "",
+  options: ["10%", "20%", "25%", "40%"],
+  answer: 2,
+  explanation: "Persentase = (10 ÷ 40) × 100% = 25%."
+},
+
+{
+  q: "Perhatikan data berikut: 6, 7, 8, 8, 9, 10, 8. Berapakah modus dari data tersebut?",
+  visual: "",
+  options: ["6", "7", "8", "10"],
+  answer: 2,
+  explanation: "Modus adalah nilai yang paling sering muncul. Angka 8 muncul sebanyak tiga kali."
+},
+
+{
+  q: "Data tinggi tanaman adalah 10 cm, 12 cm, 14 cm, 16 cm, dan 18 cm. Berapakah nilai rata-ratanya?",
+  visual: "",
+  options: ["12 cm", "13 cm", "14 cm", "15 cm"],
+  answer: 2,
+  explanation: "Mean = (10 + 12 + 14 + 16 + 18) ÷ 5 = 14 cm."
+},
+
+{
+  q: "Perhatikan data berikut: 5, 7, 8, 10, 12. Berapakah mediannya?",
+  visual: "",
+  options: ["7", "8", "10", "12"],
+  answer: 1,
+  explanation: "Median adalah nilai tengah setelah data diurutkan. Nilai tengahnya adalah 8."
+},
+
+// SOAL DIAGRAM LINGKARAN 1
+
+{
+  q: "Perhatikan diagram lingkaran berikut! Jika jumlah seluruh siswa adalah 40 orang, berapa siswa yang menyukai sepak bola?",
+  visual: `
+  <div style="text-align:center">
+    <h3>Hobi Olahraga Siswa</h3>
+
+    <div class="pie-chart"
+      style="background:conic-gradient(
+        #8052c6 0% 25%,
+        #c7a7ee 25% 100%
+      )">
+    </div>
+
+    <div class="pie-legend">
+      <div class="legend-item">
+        <span class="legend-color" style="background:#8052c6"></span>
+        Sepak bola: 25%
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background:#c7a7ee"></span>
+        Olahraga lainnya: 75%
+      </div>
+    </div>
+  </div>`,
+  options: ["5 siswa", "10 siswa", "15 siswa", "20 siswa"],
+  answer: 1,
+  explanation: "Jumlah siswa yang menyukai sepak bola = 25% × 40 = 10 siswa."
+},
+
+// SOAL DIAGRAM LINGKARAN 2
+
+{
+  q: "Perhatikan diagram lingkaran berikut! Jika jumlah seluruh siswa adalah 60 orang, berapa siswa yang menyukai membaca?",
+  visual: `
+  <div style="text-align:center">
+    <h3>Kegiatan Favorit Siswa</h3>
+
+    <div class="pie-chart"
+      style="background:conic-gradient(
+        #8052c6 0% 50%,
+        #c7a7ee 50% 80%,
+        #f4b4d0 80% 100%
+      )">
+    </div>
+
+    <div class="pie-legend">
+      <div class="legend-item">
+        <span class="legend-color" style="background:#8052c6"></span>
+        Membaca: 50%
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background:#c7a7ee"></span>
+        Olahraga: 30%
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background:#f4b4d0"></span>
+        Menggambar: 20%
+      </div>
+    </div>
+  </div>`,
+  options: ["20 siswa", "25 siswa", "30 siswa", "35 siswa"],
+  answer: 2,
+  explanation: "Jumlah siswa yang menyukai membaca = 50% × 60 = 30 siswa."
+},
+
+// SOAL DIAGRAM LINGKARAN 3
+
+{
+  q: "Perhatikan diagram lingkaran berikut! Berapakah besar sudut bagian siswa yang menyukai basket?",
+  visual: `
+  <div style="text-align:center">
+    <h3>Olahraga Favorit Siswa</h3>
+
+    <div class="pie-chart"
+      style="background:conic-gradient(
+        #8052c6 0% 25%,
+        #c7a7ee 25% 50%,
+        #f4b4d0 50% 75%,
+        #8bd4c2 75% 100%
+      )">
+    </div>
+
+    <div class="pie-legend">
+      <div class="legend-item">
+        <span class="legend-color" style="background:#8052c6"></span>
+        Sepak bola: 25%
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background:#c7a7ee"></span>
+        Voli: 25%
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background:#f4b4d0"></span>
+        Basket: 25%
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background:#8bd4c2"></span>
+        Badminton: 25%
+      </div>
+    </div>
+  </div>`,
+  options: ["45°", "60°", "90°", "120°"],
+  answer: 2,
+  explanation: "Besar sudut basket = 25% × 360° = 90°."
+}
+
+];
+
+// ====================================
+// VARIABEL KUIS
+// ====================================
+
+let currentQuestion = 0;
+let score = 0;
+let attempts = 0;
+let answered = false;
+
+// ====================================
+// MUSIK CERIA
+// ====================================
+
+let audioContext = null;
+let musicInterval = null;
+let musicPlaying = false;
+let noteIndex = 0;
+
+const melody = [
+  523.25, 659.25, 783.99, 659.25,
+  587.33, 698.46, 880, 698.46,
+  523.25, 659.25, 783.99, 1046.50,
+  880, 783.99, 659.25, 523.25
+];
+
+function playNote(frequency) {
+  if (!audioContext || !musicPlaying) return;
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequency;
+
+  gain.gain.setValueAtTime(
+    0.07, audioContext.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.001, audioContext.currentTime + 0.27
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.28);
+}
+
+async function startMusic() {
+  if (musicPlaying) return;
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    alert("Browser ini belum mendukung pemutaran musik.");
+    return;
+  }
+
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+  }
+
+  await audioContext.resume();
+
+  musicPlaying = true;
+
+  musicInterval = setInterval(() => {
+    playNote(melody[noteIndex]);
+    noteIndex = (noteIndex + 1) % melody.length;
+  }, 300);
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  clearInterval(musicInterval);
+}
+
+function playFeedbackSound(correct) {
+  if (!audioContext || audioContext.state !== "running") return;
+
+  if (correct) {
+    [659.25, 783.99, 1046.50].forEach((note, index) => {
+      setTimeout(() => playNote(note), index * 120);
+    });
+  } else {
+    [392, 329.63].forEach((note, index) => {
+      setTimeout(() => playNote(note), index * 150);
+    });
+  }
+}
+
+// ====================================
+// MENAMPILKAN SOAL
+// ====================================
+
+function loadQuestion() {
+  answered = false;
+  attempts = 0;
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("number").textContent =
+    "SOAL NOMOR " + (currentQuestion + 1);
+
+  document.getElementById("questionCount").textContent =
+    (currentQuestion + 1) + " / " + questions.length;
+
+  document.getElementById("question").textContent = q.q;
+
+  document.getElementById("visual").innerHTML = q.visual;
+
+  document.getElementById("score").textContent = score;
+
+  document.getElementById("attemptInfo").textContent =
+    "Kesempatan menjawab: 2 kali";
+
+  document.getElementById("progress").style.width =
+    (currentQuestion / questions.length * 100) + "%";
+
+  document.getElementById("feedback").style.display = "none";
+
+  document.getElementById("nextButton").style.display = "none";
+
+  const optionsContainer =
+    document.getElementById("options");
+
+  optionsContainer.innerHTML = "";
+
+  q.options.forEach((option, index) => {
+    const button = document.createElement("button");
+
+    button.className = "option";
+
+    button.textContent =
+      String.fromCharCode(65 + index) + ". " + option;
+
+    button.onclick = () => checkAnswer(index, button);
+
+    optionsContainer.appendChild(button);
+  });
+}
+
+// ====================================
+// MEMERIKSA JAWABAN
+// ====================================
+
+function checkAnswer(selected, button) {
+  if (answered) return;
+
+  attempts++;
+
+  const q = questions[currentQuestion];
+
+  const buttons = document.querySelectorAll(".option");
+
+  const feedback =
+    document.getElementById("feedback");
+
+  feedback.style.display = "block";
+
+  // JAWABAN BENAR
+
+  if (selected === q.answer) {
+
+    answered = true;
+
+    score += 10;
+
+    buttons.forEach((btn, index) => {
+      btn.disabled = true;
+
+      if (index === q.answer) {
+        btn.classList.add("correct");
+      }
+    });
+
+    feedback.style.background = "#e0f8e9";
+    feedback.style.color = "#237b50";
+
+    if (attempts === 1) {
+      feedback.innerHTML =
+        "🎉 HEBAT! JAWABAN KAMU BENAR!<br><br>" +
+        "Kamu berhasil menjawab pada kesempatan pertama!<br><br>" +
+        q.explanation;
+    } else {
+      feedback.innerHTML =
+        "🌟 BAGUS SEKALI! KAMU BERHASIL!<br><br>" +
+        "Kamu berhasil menjawab pada kesempatan kedua!<br><br>" +
+        q.explanation;
+    }
+
+    document.getElementById("score").textContent = score;
+
+    playFeedbackSound(true);
+
+    showNextButton();
+
+  }
+
+  // SALAH PERTAMA KALI
+
+  else if (attempts === 1) {
+
+    button.disabled = true;
+    button.classList.add("wrong");
+
+    feedback.style.background = "#fff2d9";
+    feedback.style.color = "#94621c";
+
+    feedback.innerHTML =
+      "😊 BELUM TEPAT!<br><br>" +
+      "Ayo, coba sekali lagi!<br>" +
+      "Kamu masih memiliki satu kesempatan. 💪";
+
+    document.getElementById("attemptInfo").textContent =
+      "Kesempatan tersisa: 1 kali";
+
+    playFeedbackSound(false);
+
+  }
+
+  // SALAH KEDUA KALI
+
+  else {
+
+    answered = true;
+
+    buttons.forEach((btn, index) => {
+      btn.disabled = true;
+
+      if (index === q.answer) {
+        btn.classList.add("correct");
+      }
+    });
+
+    feedback.style.background = "#ffe8eb";
+    feedback.style.color = "#ad4350";
+
+    feedback.innerHTML =
+      "💡 KESEMPATAN SUDAH HABIS!<br><br>" +
+      "Jawaban yang benar adalah: <b>" +
+      q.options[q.answer] +
+      "</b><br><br>" +
+      "📖 Pembahasan:<br>" +
+      q.explanation;
+
+    playFeedbackSound(false);
+
+    showNextButton();
+  }
+}
+
+// ====================================
+// TOMBOL SOAL BERIKUTNYA
+// ====================================
+
+function showNextButton() {
+  const nextButton =
+    document.getElementById("nextButton");
+
+  nextButton.style.display = "inline-block";
+
+  if (currentQuestion === questions.length - 1) {
+    nextButton.textContent = "Lihat Hasil Akhir 🏆";
+  } else {
+    nextButton.textContent = "Soal Berikutnya ➜";
+  }
+}
+
+function nextQuestion() {
+  currentQuestion++;
+
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// ====================================
+// HASIL AKHIR
+// ====================================
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("progress").style.width = "100%";
+
+  document.getElementById("finalScore").textContent =
+    score + " / " + (questions.length * 10);
+
+  let message = "";
+
+  if (score === questions.length * 10) {
+    message = "🌟 Luar biasa! Semua jawaban benar!";
+  } else if (score >= questions.length * 7) {
+    message = "👏 Hebat! Kamu sudah memahami materi!";
+  } else if (score >= questions.length * 5) {
+    message = "💜 Bagus! Terus tingkatkan semangat belajarmu!";
+  } else {
+    message = "🌈 Jangan menyerah! Ayo belajar dan coba lagi!";
+  }
+
+  document.getElementById("resultMessage").textContent =
+    message;
+}
+
+// ====================================
+// ULANGI KUIS
+// ====================================
+
+function restartQuiz() {
+  currentQuestion = 0;
+  score = 0;
+  attempts = 0;
+
+  document.getElementById("quiz").style.display = "block";
+
+  document.getElementById("result").style.display = "none";
+
+  document.getElementById("nextButton").textContent =
+    "Soal Berikutnya ➜";
+
+  loadQuestion();
+}
+
+// MULAI KUIS
+loadQuestion();
+
+</script>
+
+</body>
+</html>
